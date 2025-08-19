@@ -1,0 +1,23 @@
+# Global
+.DS_Store
+*.log
+node_modules/
+dist/
+build/
+.cache/
+*.pyc
+__pycache__/
+.venv/
+.env
+.env.*
+.vscode/
+.idea/
+
+# Java/Maven
+target/
+*.iml
+.mvn/wrapper/maven-wrapper.jar
+
+# Next.js
+.next/
+out/

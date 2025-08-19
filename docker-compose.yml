@@ -1,0 +1,60 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: orders
+    ports: [ "5432:5432" ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    ports: [ "6379:6379" ]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: [ "5672:5672", "15672:15672" ]
+
+  java-orders:
+    build: ./services/java-orders
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orders
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    ports: [ "8080:8080" ]
+
+  py-analytics:
+    build: ./services/py-analytics
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      ORDERS_API_BASE: http://java-orders:8080
+    depends_on:
+      java-orders:
+        condition: service_started
+      redis:
+        condition: service_started
+    ports: [ "8000:8000" ]
+
+  ts-portal:
+    build: ./services/ts-portal
+    environment:
+      NEXT_PUBLIC_ANALYTICS_URL: http://localhost:8000
+      NEXT_PUBLIC_ORDERS_URL: http://localhost:8080
+    depends_on:
+      py-analytics:
+        condition: service_started
+      java-orders:
+        condition: service_started
+    ports: [ "3000:3000" ]

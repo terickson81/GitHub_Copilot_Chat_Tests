@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: Copilot Testbed
+  version: "0.1.0"
+paths:
+  /api/orders:
+    get:
+      summary: List orders since date
+      parameters:
+        - in: query
+          name: since
+          description: ISO date (yyyy-mm-dd)
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+      responses:
+        "200":
+          description: OK
+  /analytics/metrics:
+    get:
+      parameters:
+        - in: query
+          name: window_days
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+  /analytics/anomalies:
+    get:
+      parameters:
+        - in: query
+          name: z
+          schema:
+            type: number
+            minimum: 0.1
+components:
+  schemas:
+    Order:
+      type: object
+      required: [customerEmail, amount]
+      properties:
+        customerEmail:
+          type: string
+          format: email
+        amount:
+          type: number
+          minimum: 0.01
+        created_at:
+          type: string
+          format: date-time
